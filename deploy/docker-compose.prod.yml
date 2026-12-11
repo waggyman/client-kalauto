@@ -1,0 +1,23 @@
+# Production stack. CI copies this file to /opt/apps/kalauto/docker-compose.yml on the VPS and records the
+# image tag in release.env (see .github/workflows/deploy.yml and README.md).
+# The shared edge Caddy (in /opt/infra) proxies client.bizpace.cloud/kalauto* to kalauto:80.
+#   cd /opt/apps/kalauto && ./dc ps
+name: kalauto
+services:
+  web:
+    image: kalauto:${TAG:-unset}
+    restart: unless-stopped
+    networks:
+      edge:
+        aliases: [kalauto]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/kalauto/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    mem_limit: 64m
+
+networks:
+  edge:
+    external: true
